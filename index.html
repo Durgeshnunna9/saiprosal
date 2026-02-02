@@ -14,6 +14,7 @@
         .bg-container{
             height: 100vh;
             width: 100vw;
+            position: relative;
             background: #850101;
             background: radial-gradient(circle, rgba(133, 1, 1, 1) 0%, rgba(176, 37, 37, 1) 27%, rgba(232, 23, 23, 1) 50%, rgba(219, 168, 151, 1) 78%, rgba(250, 187, 187, 1) 100%);
             display: flex;
@@ -22,6 +23,7 @@
         }
         .main-box{
             height: fit-content;
+            
             width: 60%;
             background-color: white;
             display: flex;
@@ -31,8 +33,10 @@
             padding: 20px;
         }
         h2{
-            color: #850101;
-            font-size: 20px;
+            color: white;
+            font-size: 30px;
+            font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+            letter-spacing: 1px;
         }
         .jay-img{
             height: 250px;
@@ -42,7 +46,9 @@
             padding: 20px 0;
             
         }
-        
+        .button-container{
+            position: relative;
+        }
         .yes-btn{
             background-color:#850101;
             border: none;
@@ -64,8 +70,17 @@
             left: 55%;
         }
         .accepted {
+            position: absolute;
+            inset: 0; 
             display: none;
             justify-content: center;
+            background-color: aquamarine;
+            width: 100vw;
+            height: 100vh;
+            z-index: 5;
+            top: 0;
+            left: 10%;
+            background-image: url(download.jpg);
         }
 
         .accepted.show {
@@ -75,8 +90,8 @@
         }
 
         .accepted img {
-            width: 70%;
-            height: 500px;
+            width: fit-content;
+            height: 600px;
             background-size: cover;
         }
 
@@ -84,6 +99,7 @@
             transform: scale(1.3);
             transition: 0.2s;
         }
+
 
     </style>
 </head>
@@ -97,84 +113,104 @@
                 <button id="runBtn"class="no-btn">No</button>
             </div>
             <div class="accepted" id="acceptedBox">
-                <h2> Thank you my Love</h2>
+                <h2> I Knew you would accept🥰🥰🥰🥰</h2>
                 <img id="acceptedImg" />
             </div>
-
         </div>
     </div>
     <script>
+
         const runBtn = document.getElementById("runBtn");
-const yesBtn = document.getElementById("yesBtn");
-const btnContainer = yesBtn.parentElement;
+        const yesBtn = document.getElementById("yesBtn");
+        const btnContainer = document.querySelector(".button-container");
+        const bgContainerRect = document.querySelector(".bg-container").getBoundingClientRect();
 
-const acceptedBox = document.getElementById("acceptedBox");
-const acceptedImg = document.getElementById("acceptedImg");
+        const acceptedBox = document.getElementById("acceptedBox");
+        const acceptedImg = document.getElementById("acceptedImg");
 
-const images = [
-  "jay-1.jpg",
-  "jay-2.jpg",
-  "jay-4.jpg",
-  "jay-5.jpg",
-  "jay-7.jpg"
-];
+        const images = [
+        "jay-1.jpg",
+        "jay-2.jpg",
+        "jay-4.jpg",
+        "jay-5.jpg",
+        "jay-7.jpg"
+        ];
 
-let slideInterval = null;
-
-
-/* ======================
-   Yes button grow effect
-====================== */
-btnContainer.addEventListener("mouseenter", () => {
-    yesBtn.classList.add("yes-grow");
-});
-
-btnContainer.addEventListener("mouseleave", () => {
-    yesBtn.classList.remove("yes-grow");
-});
+        let slideInterval = null;
+        let scale = 1;
 
 
-/* ======================
-   Runaway button logic
-====================== */
-btnContainer.addEventListener("mousemove", (e) => {
-    const rect = runBtn.getBoundingClientRect();
+        /* =========================
+        YES BUTTON GROW
+        ========================= */
+        btnContainer.addEventListener("mouseenter", () => {
+        yesBtn.classList.add("yes-grow");
+        });
 
-    const dx = e.clientX - (rect.left + rect.width/2);
-    const dy = e.clientY - (rect.top + rect.height/2);
-
-    const distance = Math.hypot(dx, dy);
-
-    if (distance < 80) moveButton();
-});
-
-function moveButton() {
-    const maxX = window.innerWidth - runBtn.offsetWidth;
-    const maxY = window.innerHeight - runBtn.offsetHeight;
-
-    runBtn.style.left = Math.random() * maxX + "px";
-    runBtn.style.top  = Math.random() * maxY + "px";
-}
+        btnContainer.addEventListener("mouseleave", () => {
+        yesBtn.classList.remove("yes-grow");
+        });
 
 
-/* ======================
-   Slideshow
-====================== */
-yesBtn.addEventListener("click", () => {
+        /* =========================
+        NO BUTTON ESCAPE LOGIC
+        ========================= */
+        btnContainer.addEventListener("mousemove", (e) => {
 
-    acceptedBox.classList.add("show");
+        const rect = runBtn.getBoundingClientRect();
+        const parentRect = btnContainer.getBoundingClientRect();
 
-    let i = 0;
-    acceptedImg.src = images[0];
+        const centerX = rect.left + rect.width / 2;
+        const centerY = rect.top + rect.height / 2;
 
-    // prevent multiple intervals
-    if (slideInterval) return;
+        const dx = e.clientX - centerX;
+        const dy = e.clientY - centerY;
 
-    slideInterval = setInterval(() => {
-        i = (i + 1) % images.length;
-        acceptedImg.src = images[i];
-    }, 2000);
-});
+        const distance = Math.hypot(dx, dy);
+
+        // threshold
+        if (distance < 80) {
+            moveButton(parentRect);
+
+            // make Yes grow a bit each time 😄
+            scale += 0.5;
+            yesBtn.style.transform = `scale(${scale})`;
+        }
+        });
+
+
+        function moveButton(parentRect) {
+
+        const maxX = parentRect.width - runBtn.offsetWidth;
+        const maxY = parentRect.height - runBtn.offsetHeight;
+
+        const x = Math.random() * maxX;
+        const y = Math.random() * maxY;
+
+        runBtn.style.left = x + "px";
+        runBtn.style.top  = y + "px";
+        }
+
+
+        /* =========================
+        SLIDESHOW AFTER YES
+        ========================= */
+        yesBtn.addEventListener("click", () => {
+
+        acceptedBox.classList.add("show");
+
+        let i = 0;
+        acceptedImg.src = images[0];
+
+        // prevent multiple intervals
+        if (slideInterval) return;
+
+        slideInterval = setInterval(() => {
+            i = (i + 1) % images.length;
+            acceptedImg.src = images[i];
+        }, 2000);
+        });
+
 
 
     </script>
